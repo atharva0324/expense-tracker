@@ -151,3 +151,41 @@
     .lh-subtitle { font-size: 1.05rem; }
     .lh-stats { grid-template-columns: 1fr; }
 }
+
+/* ------------------------------------------------------------------ */
+/* Video modal                                                         */
+/* ------------------------------------------------------------------ */
+
+.video-modal {
+    position: fixed;
+    inset: 0;
+    z-index: 200;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 1.5rem;
+    background: rgba(15, 15, 15, 0.75);
+}
+
+.video-modal[hidden] { display: none; }
+
+.video-modal-box { width: 100%; max-width: 800px; text-align: right; }
+
+.video-modal-close {
+    background: none;
+    border: none;
+    color: #fff;
+    font-size: 2rem;
+    line-height: 1;
+    padding: 0 0 0.5rem 0.5rem;
+    cursor: pointer;
+}
+
+.video-modal iframe {
+    display: block;
+    width: 100%;
+    aspect-ratio: 16 / 9;
+    border: 0;
+    border-radius: var(--radius-md);
+    background: #000;
+}

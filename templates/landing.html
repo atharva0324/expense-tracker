@@ -20,7 +20,7 @@
     </p>
     <div class="lh-actions">
         <a href="{{ url_for('register') }}" class="lh-btn">Create free account</a>
-        <button type="button" class="lh-btn">See how it works</button>
+        <button type="button" class="lh-btn" id="how-open">See how it works</button>
     </div>
 
     <div class="lh-preview" aria-hidden="true">
@@ -87,4 +87,48 @@
     </div>
 </section>
 
+<div class="video-modal" id="how-modal" role="dialog" aria-modal="true" aria-label="See how Spendly works" hidden>
+    <div class="video-modal-box">
+        <button type="button" class="video-modal-close" id="how-close" aria-label="Close video">&times;</button>
+        <!-- Placeholder video: replace data-src with your own /embed/VIDEO_ID URL -->
+        <iframe id="how-video" title="How Spendly works"
+                data-src="https://www.youtube.com/embed/jNQXAC9IVRw"
+                allow="autoplay; encrypted-media; picture-in-picture; fullscreen"
+                referrerpolicy="strict-origin-when-cross-origin"
+                allowfullscreen></iframe>
+    </div>
+</div>
+
+{% endblock %}
+
+{% block scripts %}
+<script>
+    (function () {
+        var openBtn = document.getElementById("how-open");
+        var closeBtn = document.getElementById("how-close");
+        var modal = document.getElementById("how-modal");
+        var video = document.getElementById("how-video");
+
+        function openModal() {
+            video.src = video.dataset.src;
+            modal.hidden = false;
+            closeBtn.focus();
+        }
+
+        function closeModal() {
+            modal.hidden = true;
+            video.removeAttribute("src"); // stops playback
+            openBtn.focus();
+        }
+
+        openBtn.addEventListener("click", openModal);
+        closeBtn.addEventListener("click", closeModal);
+        modal.addEventListener("click", function (event) {
+            if (event.target === modal) closeModal();
+        });
+        document.addEventListener("keydown", function (event) {
+            if (event.key === "Escape" && !modal.hidden) closeModal();
+        });
+    })();
+</script>
 {% endblock %}
