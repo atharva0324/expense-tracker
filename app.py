@@ -1,11 +1,20 @@
 import os
 import re
 import sqlite3
+from datetime import date
 
 from flask import Flask, redirect, render_template, request, session, url_for
 from werkzeug.security import check_password_hash
 
-from database.db import create_user, get_db, get_user_by_email, init_db, seed_db
+from database.db import (
+    create_user,
+    get_db,
+    get_expenses,
+    get_user_by_email,
+    get_user_by_id,
+    init_db,
+    seed_db,
+)
 
 app = Flask(__name__)
 # The fallback is for local development only; set SECRET_KEY when deploying.
@@ -96,6 +105,55 @@ def logout():
     return redirect(url_for("landing"))
 
 
+@app.route("/profile")
+def profile():
+    user_id = session.get("user_id")
+    if not user_id:
+        return redirect(url_for("login"))
+
+    user = get_user_by_id(user_id)
+    if user is None:
+        # Clear first, or /login would send the visitor straight back here.
+        session.clear()
+        return redirect(url_for("login"))
+
+    expenses = get_expenses(user_id)
+
+    totals = {}
+    for expense in expenses:
+        category = expense["category"]
+        totals[category] = totals.get(category, 0) + expense["amount"]
+    categories = [
+        {"name": name, "amount": amount}
+        for name, amount in sorted(totals.items(), key=lambda item: item[1], reverse=True)
+    ]
+
+    return render_template(
+        "profile.html",
+        user={
+            "name": user["name"],
+            "email": user["email"],
+            "initials": "".join(word[0] for word in user["name"].split()[:2]).upper(),
+            "member_since": date.fromisoformat(user["created_at"][:10]).strftime("%B %Y"),
+        },
+        stats={
+            "total": sum(totals.values()),
+            "count": len(expenses),
+            "top_category": categories[0]["name"] if categories else "—",
+        },
+        transactions=[
+            {
+                "date": date.fromisoformat(expense["date"]).strftime("%d %b %Y"),
+                "description": expense["description"],
+                "category": expense["category"],
+                "amount": expense["amount"],
+            }
+            for expense in expenses
+        ],
+        categories=categories,
+    )
+
+
 @app.route("/terms")
 def terms():
     return render_template("terms.html")
@@ -109,11 +167,6 @@ def privacy():
 # ------------------------------------------------------------------ #
 # Placeholder routes — students will implement these                  #
 # ------------------------------------------------------------------ #
-
-@app.route("/profile")
-def profile():
-    return "Profile page — coming in Step 4"
-
 
 @app.route("/expenses/add")
 def add_expense():
