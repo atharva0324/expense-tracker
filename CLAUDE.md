@@ -4,7 +4,7 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 
 ## Project
 
-Spendly is a personal expense tracker (amounts in ₹) built with Flask, Jinja templates and SQLite. It is a step-by-step learning project: the UI shell exists, and the backend is left as numbered steps for the student to implement.
+Spendly is a personal expense tracker (amounts in ₹) built with Flask, Jinja templates and SQLite. It is a step-by-step learning project: database setup, registration and sign-in work, and the remaining features are numbered steps for the student to implement.
 
 ## Commands
 
@@ -27,22 +27,23 @@ There are no tests yet, and no linter or build step is configured. Use `python -
 
 ## Architecture
 
-- `app.py` creates a module-level `app` (no app factory or blueprints) and holds every route.
-- `database/db.py` is currently only comments specifying its intended interface: `get_db()` (SQLite connection with `row_factory` set and foreign keys enabled), `init_db()` (`CREATE TABLE IF NOT EXISTS`) and `seed_db()` (sample development data). Nothing imports it yet. The database file `expense_tracker.db` is gitignored.
-- Pages extend `templates/base.html`, which provides the `title`, `head`, `content` and `scripts` blocks. Its navbar always shows the signed-out links; there is no session handling yet.
-- All styling is in `static/css/style.css`, organised into commented sections, with colours, fonts and radii defined as CSS variables in `:root`. `static/js/main.js` is an empty placeholder for vanilla JavaScript.
+- `app.py` creates a module-level `app` (no app factory or blueprints) and holds every route. Importing it runs `init_db()` and `seed_db()`.
+- `database/db.py` holds all SQL, using `sqlite3` with parameterised queries (no ORM): `get_db()` (the caller closes the connection), `init_db()`, `create_user()` (raises `sqlite3.IntegrityError` on a duplicate email), `get_user_by_email()` and `seed_db()`. The database file `expense_tracker.db` is gitignored. Tests should point `database.db.DB_PATH` at a temporary file before importing `app`.
+- Authentication: passwords are hashed with werkzeug, emails are stored lowercase, and sign-in stores `user_id` in the session. `SECRET_KEY` comes from the environment, with a development-only fallback. No route is protected yet.
+- Pages extend `templates/base.html`, which provides the `title`, `head`, `content` and `scripts` blocks. Its navbar always shows the signed-out links, even when signed in.
+- Styling is in `static/css/style.css`, organised into commented sections, with colours, fonts and radii defined as CSS variables in `:root`; use those instead of hex values. The landing page also loads `static/css/landing.css`. `static/js/main.js` is an empty placeholder for vanilla JavaScript.
+- Feature specs live in `.claude/specs/`, and the custom slash commands (including `/create-spec`) in `.claude/commands/`.
 
 ## Implementation status
 
-Known steps, from comments and placeholder responses in the code:
+Known steps, from the specs and from placeholder responses in the code:
 
-| Step | Feature |
-|---|---|
-| 1 | Database setup (`database/db.py`) |
-| 3 | Logout |
-| 4 | Profile page |
-| 7 | Add expense |
-| 8 | Edit expense |
-| 9 | Delete expense |
-
-The login and register forms already POST to `/login` and `/register`, but those routes accept only GET, so submitting either form returns 405. Both templates render an `error` variable when one is passed. Register sends `name`, `email` and `password`; login sends `email` and `password`.
+| Step | Feature | Status |
+|---|---|---|
+| 1 | Database setup | Done |
+| 2 | Registration and sign-in | Done |
+| 3 | Logout | Placeholder |
+| 4 | Profile page | Placeholder |
+| 7 | Add expense | Placeholder |
+| 8 | Edit expense | Placeholder |
+| 9 | Delete expense | Placeholder |
