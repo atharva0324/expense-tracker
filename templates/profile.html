@@ -1,0 +1,99 @@
+{% extends "base.html" %}
+
+{% block title %}Profile — Spendly{% endblock %}
+
+{% block nav_user %}{{ user.name }}{% endblock %}
+
+{% block content %}
+
+<section class="profile-section">
+
+    <div class="profile-card profile-user">
+        <div class="profile-avatar" aria-hidden="true">{{ user.initials }}</div>
+        <div>
+            <h1 class="profile-name">{{ user.name }}</h1>
+            <p class="profile-meta">{{ user.email }}</p>
+            <p class="profile-meta profile-since">
+                <i data-lucide="calendar" aria-hidden="true"></i>
+                Member since {{ user.member_since }}
+            </p>
+        </div>
+    </div>
+
+    <div class="profile-stats">
+        <div class="profile-card">
+            <p class="stat-label"><i data-lucide="wallet" aria-hidden="true"></i> Total spent</p>
+            <p class="stat-value">₹{{ "{:,.2f}".format(stats.total) }}</p>
+        </div>
+        <div class="profile-card">
+            <p class="stat-label"><i data-lucide="credit-card" aria-hidden="true"></i> Transactions</p>
+            <p class="stat-value">{{ stats.count }}</p>
+        </div>
+        <div class="profile-card">
+            <p class="stat-label"><i data-lucide="tag" aria-hidden="true"></i> Top category</p>
+            <p class="stat-value">{{ stats.top_category }}</p>
+        </div>
+    </div>
+
+    <div class="profile-card">
+        <h2 class="profile-heading"><i data-lucide="clock" aria-hidden="true"></i> Recent transactions</h2>
+        {% if transactions %}
+        <div class="table-wrap">
+            <table class="txn-table">
+                <thead>
+                    <tr>
+                        <th scope="col">Date</th>
+                        <th scope="col">Description</th>
+                        <th scope="col">Category</th>
+                        <th scope="col" class="txn-amount">Amount</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for txn in transactions %}
+                    <tr>
+                        <td class="txn-date">{{ txn.date }}</td>
+                        <td>{{ txn.description or "—" }}</td>
+                        <td><span class="badge badge-{{ txn.category|lower }}">{{ txn.category }}</span></td>
+                        <td class="txn-amount">₹{{ "{:,.2f}".format(txn.amount) }}</td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+        {% else %}
+        <p class="profile-empty">No expenses yet.</p>
+        {% endif %}
+    </div>
+
+    <div class="profile-card">
+        <h2 class="profile-heading"><i data-lucide="pie-chart" aria-hidden="true"></i> Spending by category</h2>
+        {% if categories %}
+        <ul class="category-list">
+            {% for category in categories %}
+            <li>
+                <div class="category-row">
+                    <span>{{ category.name }}</span>
+                    <span class="category-amount">₹{{ "{:,.2f}".format(category.amount) }}</span>
+                </div>
+                <progress class="category-bar category-{{ category.name|lower }}"
+                          value="{{ category.amount }}" max="{{ stats.total }}"
+                          aria-label="{{ category.name }} share of total spending"></progress>
+            </li>
+            {% endfor %}
+        </ul>
+        {% else %}
+        <p class="profile-empty">No expenses yet.</p>
+        {% endif %}
+    </div>
+
+</section>
+
+{% endblock %}
+
+{% block scripts %}
+<script>
+    if (window.lucide) {
+        lucide.createIcons();
+    }
+</script>
+{% endblock %}

@@ -2,8 +2,7 @@
 
 ## Overview
 Complete the sign-in cycle. Signing in (`POST /login`) was already built in
-Step 2: it checks the password and stores `user_id` in the session. What is
-missing is a way out, and any sign in the interface that a user is signed in.
+Step 2: it checks the password and stores `user_id` in the session. What is missing is a way out, and any sign in the interface that a user is signed in.
 This step implements `/logout`, makes the navbar reflect the session and keeps
 signed-in users off the sign-in and registration pages.
 
@@ -62,8 +61,7 @@ No new dependencies.
       or "Get started"
 - [ ] "Sign out" returns to the landing page with the signed-out navbar
 - [ ] After signing out, refreshing any page still shows the signed-out navbar
-- [ ] Visiting `/logout` while signed out redirects to the landing page without
-      an error
+- [ ] Visiting `/logout` while signed out redirects to the landing page without an error
 - [ ] While signed in, `/login` and `/register` redirect to `/profile`
 - [ ] After signing out, `/login` shows the form again
 - [ ] A wrong password still shows `Password mismatch` and does not sign in
